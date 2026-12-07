@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thời khóa biểu">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#dd2476">
+<title>Phân tích thời khóa biểu</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff3e0;--card:#fff;--tx:#2b2118;--mut:#7a6e63;--bd:#f6d9b8;--g1:#ff512f;--g2:#dd2476;--g3:#7c3aed;
+--ok:#e6f9ee;--okt:#13824a;--half:#fff4d6;--halft:#a15c00;--full:#ffe9ec;--fullt:#c4123f}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1026;--card:#271a38;--tx:#f6ecff;--mut:#b9a8cc;--bd:#43305c;--g1:#ff7a45;--g2:#e8438a;--g3:#a78bfa;
+--ok:#12301f;--okt:#5be28f;--half:#3a2d10;--halft:#ffc15a;--full:#3a1822;--fullt:#ff8aa5}}
+html{color-scheme:light dark;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 0 0,rgba(255,81,47,.20),transparent 45%),radial-gradient(circle at 100% 35%,rgba(124,58,237,.16),transparent 45%),var(--bg);background-attachment:fixed;color:var(--tx);font:16px/1.5 -apple-system,"SF Pro Text",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 16px;background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.card{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--g2);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(221,36,118,.12)}
+.card.b{border-top-color:var(--g3)}
+label{display:block;font-size:13px;font-weight:600;color:var(--g3);margin-bottom:4px}
+input[type=date],input[type=password],input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;min-height:44px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{display:block;border:2px dashed var(--g2);border-radius:14px;padding:22px 12px;text-align:center;cursor:pointer;color:var(--g2);font-weight:600;margin-bottom:14px}
+.drop input{display:none}
+#prev{display:none;width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-bottom:14px;background:var(--bg)}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 14px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;cursor:pointer;box-shadow:0 3px 8px rgba(221,36,118,.25);width:100%;margin-top:12px}
+button:disabled{opacity:.5}
+button.ghost{background:transparent;color:var(--g3);border:1.5px solid var(--g3);box-shadow:none}
+.msg{font-size:14px;margin-top:10px;color:var(--mut)}
+.err{color:var(--fullt)}
+details summary{font-weight:600;color:var(--g3);cursor:pointer}
+details .f{margin-top:10px}
+.day{display:flex;gap:12px;align-items:center;border-radius:12px;padding:10px 12px;margin-top:8px}
+.day .dt{min-width:84px;font-weight:700}
+.day .dt small{display:block;font-weight:500;opacity:.8}
+.day .st{flex:1;font-weight:600}
+.day .st small{display:block;font-weight:400;opacity:.85}
+.s-ok{background:var(--ok);color:var(--okt)}
+.s-half{background:var(--half);color:var(--halft)}
+.s-full{background:var(--full);color:var(--fullt)}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.sum span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px}
+.hide{display:none}
+.mrow{display:grid;grid-template-columns:1fr 54px 54px 54px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);text-align:center}
+.mrow b{text-align:left}.mrow.h{font-size:13px;font-weight:600;color:var(--g3)}
+.mrow input{width:22px;height:22px;margin:0 auto;accent-color:var(--g2)}
+</style>
+</head>
+<body>
+<main>
+<h1>🗓️ Phân tích thời khóa biểu</h1>
+
+<div class="card b">
+  <details id="set">
+    <summary>⚙️ Cài đặt (Gemini API key miễn phí)</summary>
+    <div class="f">
+      <label for="key">Gemini API key</label>
+      <input id="key" type="password" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div style="height:10px"></div>
+      <label for="model">Model</label>
+      <input id="model" type="text" autocapitalize="off" spellcheck="false">
+      <button id="saveSet" class="ghost">Lưu cài đặt</button>
+      <div class="msg">Lấy key miễn phí (không cần thẻ) tại aistudio.google.com → Get API key. Key chỉ lưu trên máy này và chỉ gửi tới Google. Nếu báo lỗi model, hãy đổi tên model theo danh sách tại ai.google.dev/gemini-api/docs/models.</div>
+    </div>
+  </details>
+</div>
+
+<div class="card">
+  <label class="drop" id="drop"><input id="file" type="file" accept="image/*"><span id="dropT">📷 Chọn hoặc chụp ảnh thời khóa biểu</span></label>
+  <img id="prev" alt="Ảnh thời khóa biểu">
+  <div class="row">
+    <div><label for="s">Ngày bắt đầu</label><input id="s" type="date"></div>
+    <div><label for="e">Ngày kết thúc</label><input id="e" type="date"></div>
+  </div>
+  <div class="msg" id="dmsg"></div>
+  <button id="go" disabled>Phân tích</button>
+  <div class="msg" id="st"></div>
+</div>
+
+<div class="card">
+  <details id="manD">
+    <summary>✍️ Không dùng AI: nhập tay (miễn phí 100%, không cần key)</summary>
+    <div class="f">
+      <div class="msg" style="margin-top:0">Tích vào buổi CÓ học, dùng chung ngày bắt đầu/kết thúc ở trên.</div>
+      <div id="man"></div>
+      <button id="manGo" class="ghost">Xem kết quả</button>
+    </div>
+  </details>
+</div>
+
+<div class="card b hide" id="resCard">
+  <label>Kết quả theo ngày</label>
+  <div class="sum" id="sum"></div>
+  <div id="res"></div>
+  <button class="ghost" id="share">Gửi sang Ghi chú / Sao chép</button>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const p2=n=>String(n).padStart(2,"0");
+const DAY=86400000;
+function parse(v){const [y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d)}
+function fmt(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function thuLabel(d){const g=d.getDay();return g===0?"Chủ nhật":"Thứ "+(g+1)}
+function thuIndex(d){const g=d.getDay();return g===0?8:g+1}
+function ddmm(d){return p2(d.getDate())+"/"+p2(d.getMonth()+1)}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}}
+
+// Biểu tượng khi thêm vào Màn hình chính
+(function(){try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,"#ff512f");g.addColorStop(.55,"#dd2476");g.addColorStop(1,"#7c3aed");
+ x.fillStyle=g;x.fillRect(0,0,180,180);x.font="96px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🗓️",90,98);
+ const l=document.createElement("link");l.rel="apple-touch-icon";l.href=c.toDataURL("image/png");document.head.appendChild(l)}catch(e){}})();
+
+// Mặc định: thứ 2 sắp tới
+(function(){const t=new Date();t.setHours(0,0,0,0);const add=(8-t.getDay())%7||7;const mon=new Date(t.getTime()+add*DAY);
+ $("s").value=fmt(mon);$("e").value=fmt(new Date(mon.getTime()+6*DAY))})();
+
+// Cài đặt
+$("key").value=ls("tkb_key");$("model").value=ls("tkb_model")||"gemini-3.5-flash";
+if(!ls("tkb_key"))$("set").open=true;
+$("saveSet").onclick=()=>{ls("tkb_key",$("key").value.trim());ls("tkb_model",$("model").value.trim()||"gemini-3.5-flash");$("set").open=false;check()};
+
+let file=null,busy=false;
+function check(){
+ const s=$("s").value,e=$("e").value;let ok=true;
+ if(!s||!e){ok=false;$("dmsg").textContent=""}
+ else{const diff=Math.round((parse(e)-parse(s))/DAY);
+  if(diff!==6){ok=false;$("dmsg").innerHTML='<span class="err">Hai ngày phải cách nhau đúng 7 ngày (ví dụ thứ 2 → chủ nhật).</span>'}
+  else $("dmsg").textContent="Tuần: "+thuLabel(parse(s))+" "+ddmm(parse(s))+" → "+thuLabel(parse(e))+" "+ddmm(parse(e))}
+ $("go").disabled=!(ok&&file&&!busy)}
+$("s").addEventListener("change",()=>{if($("s").value)$("e").value=fmt(new Date(parse($("s").value).getTime()+6*DAY));check()});
+$("e").addEventListener("change",check);
+$("file").addEventListener("change",ev=>{
+ const f=ev.target.files[0];if(!f)return;file=f;
+ const r=new FileReader();r.onload=()=>{$("prev").src=r.result;$("prev").style.display="block"};r.readAsDataURL(f);
+ $("dropT").textContent="✅ Đã chọn ảnh (bấm để đổi)";check()});
+
+// Thu nhỏ ảnh (tối đa 2000px) để gửi nhanh, tránh quá giới hạn dung lượng
+function prep(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const s=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.85).split(",")[1])};
+ im.onerror=()=>no(new Error("Không đọc được ảnh này, hãy thử ảnh khác."));im.src=u})}
+
+const PROMPT=`Đây là ảnh thời khóa biểu (lịch học) hằng tuần của một học sinh/sinh viên ở Việt Nam. Hãy đọc kỹ ảnh và xác định, cho từng ngày trong tuần từ Thứ 2 đến Chủ nhật, có tiết học vào buổi nào.
+Quy ước buổi: SÁNG = các tiết 1–6 hoặc giờ học trước 12:00; CHIỀU = các tiết 7–12 hoặc giờ học từ 12:00 đến trước 18:00; TỐI = sau 18:00. Nếu bảng có cột/hàng ghi rõ "Sáng", "Chiều", "Tối" thì dùng đúng như vậy.
+Một ô có môn học/tiết học nghĩa là CÓ học buổi đó. Ô trống hoặc không có môn nghĩa là KHÔNG học (được nghỉ). Nếu ngày nào không xuất hiện trong bảng thì coi là nghỉ cả ngày.
+Chỉ trả về DUY NHẤT một JSON hợp lệ, không thêm chữ nào khác, đúng dạng:
+{"days":[{"thu":2,"sang":true,"chieu":false,"toi":false,"mon":"tên các môn ngắn gọn, ngăn cách bằng dấu phẩy, hoặc chuỗi rỗng"}, ... đủ 7 phần tử với thu = 2,3,4,5,6,7,8 (8 là Chủ nhật)],"ghi_chu":"điều chưa chắc chắn hoặc khó đọc trong ảnh, nếu không có thì để chuỗi rỗng"}
+"sang","chieu","toi" là true nếu CÓ học buổi đó, false nếu nghỉ.`;
+
+async function ask(b64){
+ const m=ls("tkb_model")||"gemini-3.5-flash";
+ const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",
+  headers:{"content-type":"application/json","x-goog-api-key":ls("tkb_key")},
+  body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:"image/jpeg",data:b64}},{text:PROMPT}]}],generationConfig:{responseMimeType:"application/json",temperature:0}})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){const em=(j.error&&j.error.message)||"";
+  const msg=r.status===429?"Đã hết lượt miễn phí tạm thời (theo phút hoặc theo ngày). Hãy thử lại sau, hoặc dùng cách nhập tay bên dưới.":
+   r.status===404?"Không tìm thấy model này. Hãy đổi tên model trong Cài đặt.":
+   (r.status===400||r.status===403)&&/key/i.test(em)?"API key không đúng. Hãy kiểm tra lại trong Cài đặt.":(em||("Lỗi "+r.status));
+  throw new Error(msg)}
+ const t=(((j.candidates||[])[0]||{}).content||{}).parts;
+ const txt=(t||[]).map(c=>c.text||"").join("");
+ const a=txt.indexOf("{"),z=txt.lastIndexOf("}");
+ if(a<0||z<a)throw new Error("Không đọc được kết quả, hãy thử lại hoặc dùng ảnh rõ hơn.");
+ return JSON.parse(txt.slice(a,z+1))}
+
+let lastText="";
+function mk(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
+function render(data){
+ const start=parse($("s").value),map={};
+ (data.days||[]).forEach(d=>{map[d.thu]=d});
+ const box=$("res");box.textContent="";const lines=[];let full=0,half=0,none=0;
+ for(let i=0;i<7;i++){
+  const d=new Date(start.getTime()+i*DAY),info=map[thuIndex(d)]||{};
+  const sang=!!info.sang,chieu=!!info.chieu,toi=!!info.toi;
+  let text,cls;
+  if(sang&&chieu){text="Không được nghỉ";cls="s-full";none++}
+  else if(!sang&&!chieu){text="Được nghỉ cả ngày";cls="s-ok";full++}
+  else if(!sang){text="Được nghỉ buổi sáng";cls="s-half";half++}
+  else{text="Được nghỉ buổi chiều";cls="s-half";half++}
+  const mon=(info.mon||"").trim(),sub=[toi?"có học buổi tối":"",mon].filter(Boolean).join(" · ");
+  const row=mk("div","day "+cls),dt=mk("div","dt",thuLabel(d));dt.appendChild(mk("small","","ngày "+ddmm(d)));
+  const st=mk("div","st",text);if(sub)st.appendChild(mk("small","",sub));
+  row.append(dt,st);box.appendChild(row);
+  lines.push(thuLabel(d)+" ngày "+ddmm(d)+": "+text.charAt(0).toLowerCase()+text.slice(1)+(toi?" (có học buổi tối)":""));
+ }
+ const sum=$("sum");sum.textContent="";
+ [["Nghỉ cả ngày: "+full,"s-ok"],["Nghỉ nửa buổi: "+half,"s-half"],["Học cả ngày: "+none,"s-full"]].forEach(([t,c])=>sum.appendChild(mk("span",c,t)));
+ if(data.ghi_chu){box.appendChild(mk("div","msg","⚠️ Lưu ý: "+data.ghi_chu));lines.push("Lưu ý: "+data.ghi_chu)}
+ lastText="Lịch nghỉ tuần "+ddmm(start)+" → "+ddmm(parse($("e").value))+"\n"+lines.join("\n");
+ $("resCard").classList.remove("hide");
+ $("resCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+$("go").onclick=async()=>{
+ if(!ls("tkb_key")){$("set").open=true;$("st").innerHTML='<span class="err">Hãy nhập API key trong phần Cài đặt trước.</span>';return}
+ busy=true;$("go").disabled=true;$("go").textContent="Đang phân tích…";$("st").textContent="Đang đọc ảnh, có thể mất 20–60 giây…";
+ try{const b64=await prep(file);const data=await ask(b64);if(!Array.isArray(data.days))throw new Error("Kết quả không đúng định dạng, hãy thử lại.");$("st").textContent="";render(data)}
+ catch(e){$("st").textContent="";$("st").appendChild(mk("span","err",e.message==="Failed to fetch"?"Không kết nối được. Kiểm tra mạng rồi thử lại.":e.message))}
+ finally{busy=false;$("go").textContent="Phân tích";check()}
+};
+// Nhập tay
+(function(){const box=$("man"),T=[[2,"Thứ 2"],[3,"Thứ 3"],[4,"Thứ 4"],[5,"Thứ 5"],[6,"Thứ 6"],[7,"Thứ 7"],[8,"Chủ nhật"]];
+ const h=mk("div","mrow h");["","Sáng","Chiều","Tối"].forEach(t=>h.appendChild(mk("span","",t)));box.appendChild(h);
+ T.forEach(([n,l])=>{const r=mk("div","mrow");r.appendChild(mk("b","",l));
+  ["sang","chieu","toi"].forEach(k=>{const c=document.createElement("input");c.type="checkbox";c.dataset.t=n;c.dataset.k=k;c.setAttribute("aria-label",l+" "+k);r.appendChild(c)});
+  box.appendChild(r)})})();
+$("manGo").onclick=()=>{
+ const s=$("s").value,e=$("e").value;
+ if(!s||!e||Math.round((parse(e)-parse(s))/DAY)!==6){check();$("dmsg").scrollIntoView({block:"center"});return}
+ const days=[];for(let n=2;n<=8;n++){const g=k=>document.querySelector('#man input[data-t="'+n+'"][data-k="'+k+'"]').checked;
+  days.push({thu:n,sang:g("sang"),chieu:g("chieu"),toi:g("toi"),mon:""})}
+ render({days,ghi_chu:""})};
+$("share").onclick=async()=>{
+ try{if(navigator.share){await navigator.share({title:"Lịch nghỉ thời khóa biểu",text:lastText});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(lastText);alert("Đã sao chép. Hãy dán vào app Ghi chú.")}
+ catch(e){window.prompt("Sao chép nội dung này:",lastText)}
+};
+check();
+</script>
+</body>
+</html>
